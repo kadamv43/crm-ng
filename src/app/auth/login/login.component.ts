@@ -3,6 +3,7 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { MessageService } from 'primeng/api';
 import { LayoutService } from 'src/app/layout/service/app.layout.service';
+import { LoginLocationService } from 'src/app/services/access-logs/login-location.service';
 import { ApiService } from 'src/app/services/api.service';
 import { AuthService } from 'src/app/services/auth.service';
 
@@ -26,7 +27,8 @@ export class LoginComponent {
         private apiService: ApiService,
         private messageService: MessageService,
         private router: Router,
-        private authService: AuthService
+        private authService: AuthService,
+        private loginLocation: LoginLocationService
     ) {
         this.loginForm = fb.group({
             username: ['', Validators.required],
@@ -50,6 +52,8 @@ export class LoginComponent {
                 (res: any) => {
                     // stores the token, when it ends (11 PM) and starts the auto logout
                     this.authService.setSession(res);
+                    // adds where they logged in from; does not hold up the login
+                    this.loginLocation.capture(res.accessLogId);
 
                     this.apiService
                         .getAuthUserDetails()

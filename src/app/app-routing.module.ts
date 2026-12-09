@@ -197,6 +197,15 @@ import { AuthGuard } from './auth.guard';
                                 ),
                         },
                         {
+                            path: 'access-logs',
+                            canActivate: [AuthGuard],
+                            data: { roles: ['superadmin'] },
+                            loadChildren: () =>
+                                import('./access-logs/access-logs.module').then(
+                                    (m) => m.AccessLogsModule
+                                ),
+                        },
+                        {
                             path: 'attendance',
                             canActivate: [AuthGuard],
                             loadChildren: () =>

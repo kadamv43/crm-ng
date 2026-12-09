@@ -26,6 +26,8 @@ import { ProgressBarModule } from 'primeng/progressbar';
 import { UpdateModalComponent } from './update-modal/update-modal.component';
 import { MobileHistoryComponent } from './mobile-history/mobile-history.component';
 import { TableModule } from 'primeng/table';
+import { DialogModule } from 'primeng/dialog';
+import { ForcedUpdateComponent } from './forced-update/forced-update.component';
 
 @NgModule({
     declarations: [
@@ -38,6 +40,7 @@ import { TableModule } from 'primeng/table';
         NotepadComponent,
         UpdateModalComponent,
         MobileHistoryComponent,
+        ForcedUpdateComponent,
     ],
     imports: [
         BrowserModule,
@@ -59,6 +62,7 @@ import { TableModule } from 'primeng/table';
         ButtonModule,
         ReactiveFormsModule,
         TableModule,
+        DialogModule,
     ],
     exports: [AppLayoutComponent],
 })

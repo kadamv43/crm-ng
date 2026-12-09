@@ -8,6 +8,7 @@ describe('LoginComponent', () => {
     let auth: any;
     let toast: any;
     let router: any;
+    let location: any;
     let component: LoginComponent;
 
     const reply = {
@@ -28,7 +29,8 @@ describe('LoginComponent', () => {
         auth = { setSession: jasmine.createSpy('setSession') };
         toast = jasmine.createSpyObj('MessageService', ['add', 'clear']);
         router = jasmine.createSpyObj('Router', ['navigateByUrl']);
-        component = new LoginComponent({} as any, new FormBuilder(), api, toast, router, auth);
+        location = jasmine.createSpyObj('LoginLocationService', ['capture']);
+        component = new LoginComponent({} as any, new FormBuilder(), api, toast, router, auth, location);
         component.loginForm.patchValue({ username: 'asha', password: 'pw' });
     });
 
@@ -62,6 +64,20 @@ describe('LoginComponent', () => {
         expect(router.navigateByUrl).toHaveBeenCalledWith('/');
         expect(component.loading).toBeFalse();
     }));
+
+    it('asks for the location of this login, after the session is kept', fakeAsync(() => {
+        api.login.and.returnValue(of({ ...reply, accessLogId: 'L1' }));
+        component.login();
+        expect(location.capture).toHaveBeenCalledOnceWith('L1');
+        expect(auth.setSession).toHaveBeenCalledBefore(location.capture);
+        tick(2000);
+    }));
+
+    it('a failed login asks for no location', () => {
+        api.login.and.returnValue(throwError(() => ({ status: 403, error: {} })));
+        component.login();
+        expect(location.capture).not.toHaveBeenCalled();
+    });
 
     it('does nothing with an empty form', () => {
         component.loginForm.patchValue({ username: '', password: '' });

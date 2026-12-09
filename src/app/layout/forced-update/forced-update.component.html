@@ -1,0 +1,34 @@
+<ng-container *ngIf="updates.state$ | async as state">
+    <p-dialog *ngIf="state.phase !== 'none'" header="Update required" [visible]="true" [modal]="true"
+        [closable]="false" [closeOnEscape]="false" [dismissableMask]="false" [draggable]="false" [resizable]="false"
+        [baseZIndex]="20000" [style]="{ width: '28rem', maxWidth: '95vw' }">
+        <ng-container [ngSwitch]="state.phase">
+            <ng-container *ngSwitchCase="'downloading'">
+                <p>A new version of CRM is available. Please wait while it downloads.</p>
+                <p-progressBar [value]="state.percent"></p-progressBar>
+            </ng-container>
+
+            <ng-container *ngSwitchCase="'ready'">
+                <p>The new version is ready. Restart CRM to install it.</p>
+                <p class="text-color-secondary">Save your work first.</p>
+                <button pButton type="button" label="Restart and Update" class="w-full"
+                    (click)="updates.install()"></button>
+            </ng-container>
+
+            <ng-container *ngSwitchCase="'checking'">
+                <p>Checking for the update...</p>
+                <button pButton type="button" label="Continue working" class="p-button-text"
+                    (click)="updates.dismiss()"></button>
+            </ng-container>
+
+            <ng-container *ngSwitchCase="'failed'">
+                <p>The update could not be checked or downloaded. Check your internet connection.</p>
+                <div class="flex gap-2 justify-content-end">
+                    <button pButton type="button" label="Continue working" class="p-button-text"
+                        (click)="updates.dismiss()"></button>
+                    <button pButton type="button" label="Retry" (click)="updates.retry()"></button>
+                </div>
+            </ng-container>
+        </ng-container>
+    </p-dialog>
+</ng-container>

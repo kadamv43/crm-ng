@@ -37,9 +37,7 @@ export class AppFooterComponent {
     }
 
     async getAppVersion() {
-        this.appVersion = await (window as any).electron?.ipcRenderer.invoke(
-            'get-app-version'
-        );
+        this.appVersion = await (window as any).electron?.getAppVersion();
     }
 
     checkForUpdates() {
