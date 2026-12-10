@@ -732,4 +732,8 @@ export class ReportListComponent {
             fileName + '_export_' + new Date().getTime() + EXCEL_EXTENSION
         );
     }
+
+    refresh(table: any) {
+        this.loadAppointments(table.createLazyLoadMetadata());
+    }
 }

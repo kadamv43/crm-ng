@@ -8,6 +8,7 @@ import { UserLeadsService } from '../services/user-leads/user-leads.service';
 import { MobileHistoryComponent } from './mobile-history/mobile-history.component';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MessageDialogComponent } from '../message-dialog/message-dialog.component';
+import { ThemeService } from '../services/theme/theme.service';
 
 @Component({
     selector: 'app-topbar',
@@ -31,7 +32,8 @@ export class AppTopBarComponent {
         private authService: AuthService,
         public dialogService: DialogService,
         public userLeadService: UserLeadsService,
-        private fb: FormBuilder
+        private fb: FormBuilder,
+        public theme: ThemeService
     ) {
         this.mobileForm = this.fb.group({
             mobile: ['', []],
@@ -40,6 +42,10 @@ export class AppTopBarComponent {
 
     get mobile() {
         return this.mobileForm.get('mobile');
+    }
+
+    toggleTheme() {
+        this.theme.toggle();
     }
 
     logout() {

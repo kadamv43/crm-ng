@@ -48,6 +48,7 @@ export class CampaignsService {
             staff: string[];
             count: number;
             lead_type?: 'NORMAL' | 'HOT';
+            only_logged_in?: boolean;
         },
         branch?: string
     ) {
@@ -60,12 +61,16 @@ export class CampaignsService {
             staff: string[];
             file: File;
             lead_type?: 'NORMAL' | 'HOT';
+            only_logged_in?: boolean;
         },
         branch?: string
     ) {
         const form = new FormData();
         if (input.lead_type) {
             form.append('lead_type', input.lead_type);
+        }
+        if (input.only_logged_in) {
+            form.append('only_logged_in', 'true');
         }
         form.append('name', input.name);
         form.append('staff', JSON.stringify(input.staff));

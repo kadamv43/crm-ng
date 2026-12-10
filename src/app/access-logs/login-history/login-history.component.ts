@@ -37,6 +37,14 @@ export class LoginHistoryComponent implements OnInit, OnDestroy {
     loading = false;
     error = '';
 
+    // the superadmin's on / off switch for login tracking
+    trackingOn = true;
+    trackingLoaded = false;
+    trackingBusy = false;
+    trackingError = '';
+    trackingChangedBy = '';
+    trackingChangedAt: string | null = null;
+
     private request?: Subscription;
 
     constructor(
@@ -57,7 +65,42 @@ export class LoginHistoryComponent implements OnInit, OnDestroy {
             },
             error: () => undefined, // the list still works without the filter
         });
+        this.loadTracking();
         this.load();
+    }
+
+    loadTracking() {
+        this.accessLogs.getSettings().subscribe({
+            next: (res: any) => this.showTracking(res),
+            error: () => {
+                this.trackingError = 'Could not read the tracking switch';
+            },
+        });
+    }
+
+    /** the switch was moved: save it, and put it back if the server said no */
+    onTrackingChange(enabled: boolean) {
+        this.trackingBusy = true;
+        this.trackingError = '';
+        this.accessLogs.setTracking(enabled).subscribe({
+            next: (res: any) => {
+                this.showTracking(res);
+                this.trackingBusy = false;
+            },
+            error: (err) => {
+                this.trackingOn = !enabled;
+                this.trackingBusy = false;
+                this.trackingError =
+                    err?.error?.message || 'Could not change the tracking switch';
+            },
+        });
+    }
+
+    private showTracking(res: any) {
+        this.trackingOn = res?.enabled !== false;
+        this.trackingChangedBy = res?.changed_by_name ?? '';
+        this.trackingChangedAt = res?.changed_at ?? null;
+        this.trackingLoaded = true;
     }
 
     ngOnDestroy() {
@@ -162,5 +205,9 @@ export class LoginHistoryComponent implements OnInit, OnDestroy {
         return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(
             date.getDate()
         )}`;
+    }
+
+    refresh() {
+        this.load();
     }
 }

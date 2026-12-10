@@ -19,8 +19,9 @@
 <div class="grid">
     <div class="col-12">
         <div class="card">
+            <i (click)="refresh(dt1)" class="pi pi-refresh p-2 primary border-round" title="Refresh"></i>
             <h5>Admins</h5>
-            <p-table #dt1 [value]="users" dataKey="id" [rows]="10" [lazy]="true" [totalRecords]="totalRecords"
+            <p-table #dt1 [loading]="loading" [value]="users" dataKey="id" [rows]="10" [lazy]="true" [totalRecords]="totalRecords"
                 [rowHover]="true" styleClass="p-datatable-gridlines" [paginator]="true" (onLazyLoad)="loadUsers($event)"
                 [globalFilterFields]="[
                     'name',

@@ -14,6 +14,7 @@ import { BranchesService } from 'src/app/services/branches/branches.service';
 import { UsersService } from 'src/app/services/users/users.service';
 import { UserLeadsService } from 'src/app/services/user-leads/user-leads.service';
 import { PaymentFormComponent } from 'src/app/leads/payment-form/payment-form.component';
+import { ThemeService } from 'src/app/services/theme/theme.service';
 
 interface TargetData {
     achieved: number;
@@ -112,7 +113,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
         private dashboardService: DashboardService,
         private contactsService: ContactsService,
         public dialogService: DialogService,
-        private toast: MessageService
+        private toast: MessageService,
+        private theme: ThemeService
     ) {}
 
     // total unique phone numbers (contacts) of the selected company
@@ -142,9 +144,35 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
     ngOnDestroy() {
         clearTimeout(this.svSearchTimer);
+        this.themeSub?.unsubscribe();
+    }
+
+    private themeSub?: Subscription;
+
+    // the chart labels take their colour from the theme, so redraw them when
+    // the light / dark look changes
+    private watchTheme() {
+        this.themeSub = this.theme.applied$.subscribe(() => {
+            this.options = this.legendOptions();
+        });
+    }
+
+    legendOptions() {
+        const textColor = getComputedStyle(document.documentElement).getPropertyValue('--text-color');
+        return {
+            plugins: {
+                legend: {
+                    labels: {
+                        usePointStyle: true,
+                        color: textColor,
+                    },
+                },
+            },
+        };
     }
 
     ngOnInit() {
+        this.watchTheme();
         this.role = localStorage.getItem('role');
         const branchData = localStorage.getItem('branch');
         try {
@@ -482,18 +510,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
     }
     getTargetData() {
         const documentStyle = getComputedStyle(document.documentElement);
-        const textColor = documentStyle.getPropertyValue('--text-color');
-
-        this.options = {
-            plugins: {
-                legend: {
-                    labels: {
-                        usePointStyle: true,
-                        color: textColor,
-                    },
-                },
-            },
-        };
+        this.options = this.legendOptions();
 
         let params = {
             page: 0,

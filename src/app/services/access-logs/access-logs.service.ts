@@ -15,6 +15,15 @@ export class AccessLogsService {
         return this.httpService.get(this.baseUrl, params);
     }
 
+    // The on / off switch for login tracking, superadmin only.
+    getSettings() {
+        return this.httpService.get(`${this.baseUrl}/settings`);
+    }
+
+    setTracking(enabled: boolean) {
+        return this.httpService.patch(`${this.baseUrl}/settings`, { enabled });
+    }
+
     saveLocation(id: string, body: LoginLocation) {
         return this.httpService.post(`${this.baseUrl}/${id}/location`, body);
     }

@@ -55,6 +55,7 @@ export class CampaignListComponent implements OnInit {
         count: number | null;
         leadSource: 'pool' | 'excel';
         leadType: 'NORMAL' | 'HOT';
+        onlyLoggedIn: boolean;
     } = this.emptyForm();
     readonly maxLeads = MAX_LEADS;
     readonly statusOptions = STATUS_OPTIONS;
@@ -99,6 +100,7 @@ export class CampaignListComponent implements OnInit {
             count: 100 as number | null,
             leadSource: 'pool' as 'pool' | 'excel',
             leadType: 'NORMAL' as 'NORMAL' | 'HOT',
+            onlyLoggedIn: false,
         };
     }
 
@@ -183,16 +185,31 @@ export class CampaignListComponent implements OnInit {
     // The same array is handed to the dropdown on every screen check. A getter
     // that built a new array each time made the screen re-check itself forever.
     private optionsFor: CampaignStaff[] | null = null;
+    private optionsOnlyIn = false;
     private optionsCache: { value: string; label: string }[] = [];
     get staffOptions() {
-        if (this.optionsFor !== this.allStaff) {
+        const only = this.form.onlyLoggedIn;
+        if (this.optionsFor !== this.allStaff || this.optionsOnlyIn !== only) {
             this.optionsFor = this.allStaff;
-            this.optionsCache = this.allStaff.map((s) => ({
+            this.optionsOnlyIn = only;
+            this.optionsCache = this.allStaff.filter((s) => !only || s.present).map((s) => ({
                 value: s._id,
                 label: `${s.username}${s.name ? ' (' + s.name + ')' : ''}`,
             }));
         }
         return this.optionsCache;
+    }
+
+    /** the "only logged in" switch was moved: with it on, only staff who logged in today can stay chosen */
+    onOnlyLoggedInChange() {
+        if (!this.form.onlyLoggedIn) return;
+        const here = new Set(this.allStaff.filter((s) => s.present).map((s) => s._id));
+        this.form.staff = this.form.staff.filter((id) => here.has(id));
+    }
+
+    /** how many employees of the company logged in today */
+    get loggedInCount(): number {
+        return this.allStaff.filter((s) => s.present).length;
     }
 
     /** a plain sentence of what pressing Start will do */
@@ -226,7 +243,11 @@ export class CampaignListComponent implements OnInit {
             return;
         }
         this.creating = true;
-        const assignment = { lead_type: this.form.leadType };
+        const assignment = {
+            lead_type: this.form.leadType,
+            // only sent when switched on, so the request is unchanged otherwise
+            ...(this.form.onlyLoggedIn ? { only_logged_in: true } : {}),
+        };
         const request = this.form.leadSource === 'excel'
             ? this.campaignsService.createFromExcel(
                 {
@@ -513,5 +534,9 @@ export class CampaignListComponent implements OnInit {
             summary: 'Error',
             detail: Array.isArray(message) ? message.join(', ') : message || fallback,
         });
+    }
+
+    refresh() {
+        this.load();
     }
 }

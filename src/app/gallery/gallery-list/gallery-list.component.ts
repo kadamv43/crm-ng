@@ -96,10 +96,13 @@ export class GalleryListComponent {
         params['size'] = size;
 
         let queryParams = this.commonService.getHttpParamsByJson(params);
-        this.galleryService.getAll(queryParams).subscribe((data: any) => {
+        this.galleryService.getAll(queryParams).subscribe({
+            next: (data: any) => {
             this.appointments = data.data;
             this.totalRecords = data.total;
             this.loading = false;
+        },
+            error: () => (this.loading = false),
         });
     }
 
@@ -222,5 +225,9 @@ export class GalleryListComponent {
             data,
             fileName + '_export_' + new Date().getTime() + EXCEL_EXTENSION
         );
+    }
+
+    refresh(table: any) {
+        this.loadBLogs(table.createLazyLoadMetadata());
     }
 }

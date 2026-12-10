@@ -17,6 +17,7 @@
 
     <div class="col-12">
         <div class="card">
+            <i (click)="refresh()" class="pi pi-refresh p-2 primary border-round" title="Refresh"></i>
             <div class="flex align-items-center justify-content-between mb-3">
                 <h5 class="m-0">Campaigns</h5>
                 <button pButton type="button" label="New campaign" icon="pi pi-plus" id="newCampaign"
@@ -94,6 +95,13 @@
             <p-multiSelect inputId="cstaff" [options]="staffOptions" [(ngModel)]="form.staff" [filter]="true"
                 optionLabel="label" optionValue="value" appendTo="body" display="chip"
                 placeholder="Choose staff" styleClass="w-full"></p-multiSelect>
+            <label class="flex align-items-center gap-2 mt-1" for="conlyin">
+                <p-inputSwitch inputId="conlyin" [(ngModel)]="form.onlyLoggedIn" (onChange)="onOnlyLoggedInChange()"></p-inputSwitch>
+                <span>Only logged in employees (today)</span>
+            </label>
+            <small *ngIf="form.onlyLoggedIn" class="text-color-secondary">
+                Leads go only to staff who logged in today ({{ loggedInCount }} of {{ allStaff.length }}).
+            </small>
             <small *ngIf="allStaff.length === 0" class="text-color-secondary">There are no employees in this company yet.</small>
             <small class="text-color-secondary">{{ form.staff.length }} chosen</small>
         </div>

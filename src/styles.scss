@@ -14,6 +14,15 @@ $gutter: 1rem; //for primeflex grid system
 @import "assets/demo/styles/code.scss";
 @import "../node_modules/quill/dist/quill.snow.css";
 
+// The logo has dark blue lettering: on the dark look it sits on a light
+// patch so it can still be read.
+html.theme-dark img[alt='logo'] {
+    background: #ffffff;
+    border-radius: 0.75rem;
+    padding: 0.4rem 0.7rem;
+    box-sizing: border-box;
+}
+
 .overlay ul {
     list-style: none;
     padding: 0px;

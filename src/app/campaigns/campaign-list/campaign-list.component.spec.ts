@@ -205,6 +205,78 @@ describe('CampaignListComponent', () => {
         });
     });
 
+    describe('only logged in employees', () => {
+        const options = () => (component.staffOptions as any[]).map((o) => o.value);
+
+        beforeEach(async () => {
+            await setup();
+            component.openCreate();
+            await pause();
+        });
+
+        it('is off at first: every employee is offered and chosen', () => {
+            expect(component.form.onlyLoggedIn).toBeFalse();
+            expect(options()).toEqual(['s1', 's2', 's3']);
+            expect(component.form.staff).toEqual(['s1', 's2', 's3']);
+        });
+
+        it('on: only staff who logged in today are offered, others drop out of the choice', () => {
+            component.form.onlyLoggedIn = true;
+            component.onOnlyLoggedInChange();
+            expect(options()).toEqual(['s1', 's2']);
+            expect(component.form.staff).toEqual(['s1', 's2']);
+            expect(component.loggedInCount).toBe(2);
+        });
+
+        it('on: staff chosen later come only from the logged in list', () => {
+            component.form.onlyLoggedIn = true;
+            component.onOnlyLoggedInChange();
+            component.form.staff = ['s1'];
+            component.onOnlyLoggedInChange();
+            expect(component.form.staff).toEqual(['s1']);
+        });
+
+        it('off again: everyone can be picked again', () => {
+            component.form.onlyLoggedIn = true;
+            component.onOnlyLoggedInChange();
+            component.form.onlyLoggedIn = false;
+            component.onOnlyLoggedInChange();
+            expect(options()).toEqual(['s1', 's2', 's3']);
+        });
+
+        it('the switch is shown in the New campaign window', () => {
+            component.showCreate = true;
+            fixture.detectChanges();
+            expect(document.body.textContent).toContain('Only logged in employees (today)');
+        });
+
+        it('on: the request says so', async () => {
+            component.form.name = 'Only here';
+            component.form.onlyLoggedIn = true;
+            component.onOnlyLoggedInChange();
+            component.create();
+            await pause();
+            expect(api.create.calls.mostRecent().args[0]).toEqual(jasmine.objectContaining({ staff: ['s1', 's2'], only_logged_in: true }));
+        });
+
+        it('off: the request is exactly as before', async () => {
+            component.form.name = 'Everyone';
+            component.create();
+            await pause();
+            expect(api.create.calls.mostRecent().args[0]).not.toEqual(jasmine.objectContaining({ only_logged_in: jasmine.anything() }));
+        });
+
+        it('on, nobody logged in: asks for at least 2 staff', async () => {
+            api.staff.and.callFake((() => respond(staff.map((s) => ({ ...s, present: false })))) as any);
+            component.openCreate();
+            await pause();
+            component.form.name = 'Nobody';
+            component.form.onlyLoggedIn = true;
+            component.onOnlyLoggedInChange();
+            expect(component.createProblem).toBe('Choose at least 2 staff.');
+        });
+    });
+
     describe('the status choice is not part of creating a campaign', () => {
         beforeEach(() => setup());
 

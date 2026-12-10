@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { MessageService } from 'primeng/api';
 import { LayoutService } from 'src/app/layout/service/app.layout.service';
 import { LoginLocationService } from 'src/app/services/access-logs/login-location.service';
+import { ThemeSyncService } from 'src/app/services/theme/theme-sync.service';
 import { ApiService } from 'src/app/services/api.service';
 import { AuthService } from 'src/app/services/auth.service';
 
@@ -28,7 +29,8 @@ export class LoginComponent {
         private messageService: MessageService,
         private router: Router,
         private authService: AuthService,
-        private loginLocation: LoginLocationService
+        private loginLocation: LoginLocationService,
+        private themeSync: ThemeSyncService
     ) {
         this.loginForm = fb.group({
             username: ['', Validators.required],
@@ -54,6 +56,8 @@ export class LoginComponent {
                     this.authService.setSession(res);
                     // adds where they logged in from; does not hold up the login
                     this.loginLocation.capture(res.accessLogId);
+                    // the light / dark look this person last chose, on any computer
+                    this.themeSync.applyFromServer(res.themeMode);
 
                     this.apiService
                         .getAuthUserDetails()

@@ -42,8 +42,10 @@ describe('LoginHistoryComponent', () => {
     const params = () => api.getAll.calls.mostRecent().args[0];
 
     beforeEach(() => {
-        api = jasmine.createSpyObj('AccessLogsService', ['getAll']);
+        api = jasmine.createSpyObj('AccessLogsService', ['getAll', 'getSettings', 'setTracking']);
         api.getAll.and.returnValue(of({ data: [row()], total: 1, keepDays: 90 }));
+        api.getSettings.and.returnValue(of({ enabled: true, changed_by_name: '', changed_at: null }));
+        api.setTracking.and.callFake((enabled: boolean) => of({ enabled, changed_by_name: 'Root T', changed_at: '2025-03-10T04:30:00.000Z' }));
         branches = jasmine.createSpyObj('BranchesService', ['getAll']);
         branches.getAll.and.returnValue(of({ data: [{ _id: 'B1', name: 'Alpha' }] }));
     });
@@ -140,5 +142,55 @@ describe('LoginHistoryComponent', () => {
         expect(c.device('Mozilla/5.0 (Windows NT 10.0) Chrome/120 Safari Edg/120')).toBe('Edge on Windows');
         expect(c.device('')).toBe('-');
         expect(c.device('curl/8')).toBe('curl/8');
+    });
+
+    describe('tracking switch', () => {
+        const text = (f) => (f.nativeElement as HTMLElement).textContent;
+
+        it('shows ON when tracking is on', () => {
+            const f = create();
+            expect(f.componentInstance.trackingOn).toBeTrue();
+            expect(text(f)).toContain('Login tracking is ON');
+            expect(f.nativeElement.querySelector('p-inputSwitch')).toBeTruthy();
+        });
+
+        it('shows OFF, who changed it and the old-records note when it is off', () => {
+            api.getSettings.and.returnValue(of({ enabled: false, changed_by_name: 'Root T', changed_at: '2025-03-10T04:30:00.000Z' }));
+            const f = create();
+            expect(f.componentInstance.trackingOn).toBeFalse();
+            expect(text(f)).toContain('Login tracking is OFF');
+            expect(text(f)).toContain('not recorded');
+            expect(text(f)).toContain('Root T');
+        });
+
+        it('turning it off sends false, turning it on sends true', () => {
+            const f = create();
+            const c = f.componentInstance;
+            c.onTrackingChange(false);
+            expect(api.setTracking).toHaveBeenCalledWith(false);
+            expect(c.trackingOn).toBeFalse();
+            c.onTrackingChange(true);
+            expect(api.setTracking).toHaveBeenCalledWith(true);
+            expect(c.trackingOn).toBeTrue();
+            expect(c.trackingBusy).toBeFalse();
+        });
+
+        it('puts the switch back and says why when the server refuses', () => {
+            api.setTracking.and.returnValue(throwError(() => ({ error: { message: 'Forbidden resource' } })));
+            const f = create();
+            const c = f.componentInstance;
+            c.trackingOn = false; // the switch was just moved to off
+            c.onTrackingChange(false);
+            expect(c.trackingOn).toBeTrue();
+            expect(c.trackingError).toBe('Forbidden resource');
+            expect(c.trackingBusy).toBeFalse();
+        });
+
+        it('says so when the switch cannot be read, and does not allow changing it', () => {
+            api.getSettings.and.returnValue(throwError(() => ({ status: 500 })));
+            const f = create();
+            expect(f.componentInstance.trackingLoaded).toBeFalse();
+            expect(text(f)).toContain('Could not read the tracking switch');
+        });
     });
 });

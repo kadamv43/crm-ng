@@ -30,6 +30,12 @@
             <i class="pi pi-calendar"></i>
             <span>Calendar</span>
         </button> -->
+        <button type="button" (click)="toggleTheme()" class="p-link layout-topbar-button theme-toggle"
+            [title]="theme.isDark ? 'Switch to light mode' : 'Switch to dark mode'"
+            [attr.aria-label]="theme.isDark ? 'Switch to light mode' : 'Switch to dark mode'">
+            <i class="pi" [ngClass]="theme.isDark ? 'pi-sun' : 'pi-moon'"></i>
+            <span>{{ theme.isDark ? 'Light mode' : 'Dark mode' }}</span>
+        </button>
         <button pButton type="button" (click)="op.toggle($event)" class="p-link layout-topbar-button">
             <i class="pi pi-user"></i>
             <span>Profile</span>

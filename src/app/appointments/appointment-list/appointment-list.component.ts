@@ -178,10 +178,13 @@ export class AppointmentListComponent implements OnInit {
         params['size'] = size;
 
         let queryParams = this.commonService.getHttpParamsByJson(params);
-        this.appointmentService.getAll(queryParams).subscribe((data: any) => {
+        this.appointmentService.getAll(queryParams).subscribe({
+            next: (data: any) => {
             this.appointments = data.data;
             this.totalRecords = data.total;
             this.loading = false;
+        },
+            error: () => (this.loading = false),
         });
     }
 
@@ -244,5 +247,9 @@ export class AppointmentListComponent implements OnInit {
             data,
             fileName + '_export_' + new Date().getTime() + EXCEL_EXTENSION
         );
+    }
+
+    refresh(table: any) {
+        this.loadAppointments(table.createLazyLoadMetadata());
     }
 }

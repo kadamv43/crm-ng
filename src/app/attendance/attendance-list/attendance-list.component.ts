@@ -115,4 +115,8 @@ export class AttendanceListComponent implements OnInit {
         const [y, m, d] = text.split('-').map(Number);
         return new Date(y, m - 1, d);
     }
+
+    refresh() {
+        this.load();
+    }
 }

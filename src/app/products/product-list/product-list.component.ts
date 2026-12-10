@@ -59,4 +59,15 @@ export class ProductListComponent {
             },
         });
     }
+
+    refresh() {
+        this.loading = true;
+        this.api.getProducts().subscribe({
+            next: (res) => {
+                this.products = res;
+                this.loading = false;
+            },
+            error: () => (this.loading = false),
+        });
+    }
 }

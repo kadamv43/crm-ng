@@ -27,10 +27,11 @@
 <div class="grid">
     <div class="col-12">
         <div class="card">
+            <i (click)="refresh(dt1)" class="pi pi-refresh p-2 primary border-round" title="Refresh"></i>
             <h5>Hot Leads</h5>
 
 
-            <p-table #dt1 [(selection)]="selectedProducts" [value]="appointments" dataKey="_id" [rowHover]="true"
+            <p-table #dt1 [loading]="loading" [(selection)]="selectedProducts" [value]="appointments" dataKey="_id" [rowHover]="true"
                 [lazy]="true" paginatorPosition="bottom" [rows]="50" [rowsPerPageOptions]="[50,100,150,200]"
                 [totalRecords]="totalRecords" styleClass="p-datatable-gridlines" [paginator]="true"
                 (onLazyLoad)="loadBLogs($event)" [globalFilterFields]="[

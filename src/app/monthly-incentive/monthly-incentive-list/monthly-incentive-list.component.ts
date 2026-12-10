@@ -196,4 +196,8 @@ export class MonthlyIncentiveListComponent {
             fileName + '_export_' + new Date().getTime() + EXCEL_EXTENSION
         );
     }
+
+    refresh(table: any) {
+        this.loadBLogs(table.createLazyLoadMetadata());
+    }
 }

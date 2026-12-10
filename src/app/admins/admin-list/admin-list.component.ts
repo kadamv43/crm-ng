@@ -16,6 +16,7 @@ export class AdminListComponent {
     totalRecords = 0;
     users: any = [];
     searchText = '';
+    loading = false;
 
     constructor(
         private router: Router,
@@ -26,6 +27,7 @@ export class AdminListComponent {
     ) {}
 
     loadUsers(event: any) {
+        this.loading = true;
         const page = event.first / event.rows;
         const size = event.rows;
 
@@ -43,6 +45,7 @@ export class AdminListComponent {
         this.userService.getAll(queryParams).subscribe((data: any) => {
             this.users = data.data;
             this.totalRecords = data.total;
+            this.loading = false;
         });
     }
 
@@ -117,5 +120,9 @@ export class AdminListComponent {
             data,
             fileName + '_export_' + new Date().getTime() + EXCEL_EXTENSION
         );
+    }
+
+    refresh(table: any) {
+        this.loadUsers(table.createLazyLoadMetadata());
     }
 }

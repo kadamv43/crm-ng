@@ -37,10 +37,13 @@ export class DoctorListComponent {
 
         let queryParams = this.commonService.getHttpParamsByJson(params);
 
-        this.doctorService.getAll(queryParams).subscribe((data: any) => {
+        this.doctorService.getAll(queryParams).subscribe({
+            next: (data: any) => {
             this.doctors = data.data;
             this.totalRecords = data.total;
             this.loading = false;
+        },
+            error: () => (this.loading = false),
         });
     }
 
@@ -86,5 +89,9 @@ export class DoctorListComponent {
             data,
             fileName + '_export_' + new Date().getTime() + EXCEL_EXTENSION
         );
+    }
+
+    refresh(table: any) {
+        this.loadDoctors(table.createLazyLoadMetadata());
     }
 }
