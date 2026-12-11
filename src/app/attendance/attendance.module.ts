@@ -1,6 +1,7 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { ButtonModule } from 'primeng/button';
 import { TableModule } from 'primeng/table';
 import { ToolbarModule } from 'primeng/toolbar';
 import { CalendarModule } from 'primeng/calendar';
@@ -14,6 +15,7 @@ import { AttendanceListComponent } from './attendance-list/attendance-list.compo
     imports: [
         CommonModule,
         FormsModule,
+        ButtonModule,
         TableModule,
         ToolbarModule,
         CalendarModule,

@@ -14,7 +14,25 @@
                         dateFormat="dd/mm/yy" (onSelect)="onDateChange()"></p-calendar>
                 </div>
             </ng-template>
+            <ng-template pTemplate="right">
+                <div class="flex flex-wrap align-items-end gap-3" id="monthlyReport">
+                    <div class="flex flex-column gap-2">
+                        <label for="reportFrom" class="control-label">Report from</label>
+                        <p-calendar inputId="reportFrom" [showIcon]="true" [(ngModel)]="reportFrom"
+                            [maxDate]="reportTo || maxDate" dateFormat="dd/mm/yy" [readonlyInput]="true"></p-calendar>
+                    </div>
+                    <div class="flex flex-column gap-2">
+                        <label for="reportTo" class="control-label">Report to</label>
+                        <p-calendar inputId="reportTo" [showIcon]="true" [(ngModel)]="reportTo"
+                            [minDate]="reportFrom" [maxDate]="maxDate" dateFormat="dd/mm/yy" [readonlyInput]="true"></p-calendar>
+                    </div>
+                    <button pButton type="button" id="downloadReport" icon="pi pi-download"
+                        [label]="downloading ? 'Preparing...' : 'Download monthly report'"
+                        [disabled]="downloading" (click)="downloadReport()"></button>
+                </div>
+            </ng-template>
         </p-toolbar>
+        <small class="p-error block mb-3" id="reportError" *ngIf="reportError">{{ reportError }}</small>
     </div>
 </div>
 
