@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { of, Subject, throwError } from 'rxjs';
 import { AccessLogsService } from 'src/app/services/access-logs/access-logs.service';
+import { AuthService } from 'src/app/services/auth.service';
 import { BranchesService } from 'src/app/services/branches/branches.service';
 import { AccessLogsModule } from '../access-logs.module';
 import { LoginHistoryComponent } from './login-history.component';
@@ -10,6 +11,7 @@ import { RouterTestingModule } from '@angular/router/testing';
 describe('LoginHistoryComponent', () => {
     let api: any;
     let branches: any;
+    let role = 'superadmin';
 
     const row = (over: any = {}) => ({
         _id: 'L1',
@@ -33,6 +35,7 @@ describe('LoginHistoryComponent', () => {
             providers: [
                 { provide: AccessLogsService, useValue: api },
                 { provide: BranchesService, useValue: branches },
+                { provide: AuthService, useValue: { getRole: () => role } },
             ],
         });
         const fixture = TestBed.createComponent(LoginHistoryComponent);
@@ -42,6 +45,7 @@ describe('LoginHistoryComponent', () => {
     const params = () => api.getAll.calls.mostRecent().args[0];
 
     beforeEach(() => {
+        role = 'superadmin';
         api = jasmine.createSpyObj('AccessLogsService', ['getAll', 'getSettings', 'setTracking']);
         api.getAll.and.returnValue(of({ data: [row()], total: 1, keepDays: 90 }));
         api.getSettings.and.returnValue(of({ enabled: true, changed_by_name: '', changed_at: null }));
@@ -192,5 +196,44 @@ describe('LoginHistoryComponent', () => {
             expect(f.componentInstance.trackingLoaded).toBeFalse();
             expect(text(f)).toContain('Could not read the tracking switch');
         });
+    });
+
+    describe('as admin (own company only)', () => {
+        beforeEach(() => (role = 'admin'));
+
+        it('loads the list, without a company', () => {
+            create();
+            expect(api.getAll).toHaveBeenCalledTimes(1);
+            expect(params().has('branch')).toBeFalse();
+        });
+
+        it('has no company filter and does not fetch the companies', () => {
+            const el: HTMLElement = create().nativeElement;
+            expect(el.querySelector('#company')).toBeNull();
+            expect(branches.getAll).not.toHaveBeenCalled();
+        });
+
+        it('has no tracking switch and never asks for it', () => {
+            const el: HTMLElement = create().nativeElement;
+            expect(el.querySelector('.tracking-switch')).toBeNull();
+            expect(api.getSettings).not.toHaveBeenCalled();
+        });
+
+        it('still shows IP, place and time, and the other filters work', () => {
+            const f = create();
+            const el: HTMLElement = f.nativeElement;
+            expect(el.textContent).toContain('203.0.113.7');
+            expect(el.textContent).toContain('23.02250, 72.57136');
+            f.componentInstance.search = 'asha';
+            f.componentInstance.applyFilters();
+            expect(params().get('q')).toBe('asha');
+            expect(params().has('branch')).toBeFalse();
+        });
+    });
+
+    it('superadmin still has the company filter and the switch', () => {
+        const el: HTMLElement = create().nativeElement;
+        expect(el.querySelector('#company')).toBeTruthy();
+        expect(el.querySelector('.tracking-switch')).toBeTruthy();
     });
 });

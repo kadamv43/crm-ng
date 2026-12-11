@@ -207,6 +207,15 @@ export class DashboardComponent implements OnInit, OnDestroy {
         this.getDashBoard();
     }
 
+    /** the refresh button: loads every box and list again, keeping the chosen company, TL and employee */
+    refreshDashboard() {
+        // superadmin has to pick a company first (nothing is loaded before that either)
+        if (this.role == 'superadmin' && !this.selectedCompany) {
+            return;
+        }
+        this.getDashBoard();
+    }
+
     getDashBoard() {
         let event = {};
         event['first'] = 0;

@@ -3,7 +3,7 @@
         <p-toolbar styleClass="mb-4">
             <ng-template pTemplate="left">
                 <div class="flex flex-wrap align-items-end gap-3">
-                    <div class="flex flex-column gap-2">
+                    <div class="flex flex-column gap-2" *ngIf="isSuperAdmin">
                         <label for="company" class="control-label">Company</label>
                         <p-dropdown inputId="company" [filter]="true" filterBy="name" [options]="companies"
                             [(ngModel)]="selectedCompany" optionLabel="name" optionValue="code"
@@ -38,7 +38,7 @@
         <div class="card">
             <i (click)="refresh()" class="pi pi-refresh p-2 primary border-round" title="Refresh"></i>
             <h5>Login History</h5>
-            <div class="flex align-items-center gap-3 mb-3 tracking-switch" *ngIf="trackingLoaded || trackingError">
+            <div class="flex align-items-center gap-3 mb-3 tracking-switch" *ngIf="isSuperAdmin && (trackingLoaded || trackingError)">
                 <p-inputSwitch inputId="trackingSwitch" [(ngModel)]="trackingOn" [disabled]="trackingBusy || !trackingLoaded"
                     (onChange)="onTrackingChange($event.checked)"></p-inputSwitch>
                 <label for="trackingSwitch" class="m-0">

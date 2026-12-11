@@ -1,5 +1,6 @@
 <div class="grid">
     <div class="col-12">
+        <i (click)="refreshDashboard()" class="pi pi-refresh p-2 primary border-round mb-3" id="dashboardRefresh" title="Refresh"></i>
         <p-toolbar *ngIf="role!='employee'" styleClass="mb-4">
             <ng-template pTemplate="left">
                 <p-dropdown *ngIf="role=='superadmin'" (onChange)="onChangeCompany($event)" [filter]="true"

@@ -2,6 +2,7 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { HttpParams } from '@angular/common/http';
 import { Subscription } from 'rxjs';
 import { AccessLogsService } from 'src/app/services/access-logs/access-logs.service';
+import { AuthService } from 'src/app/services/auth.service';
 import { BranchesService } from 'src/app/services/branches/branches.service';
 
 const NO_LOCATION: Record<string, string> = {
@@ -49,10 +50,21 @@ export class LoginHistoryComponent implements OnInit, OnDestroy {
 
     constructor(
         private accessLogs: AccessLogsService,
-        private branchService: BranchesService
+        private branchService: BranchesService,
+        private authService: AuthService
     ) {}
 
+    // superadmin sees every company and owns the tracking switch; an admin sees
+    // only their own company (the server decides that, not this page)
+    get isSuperAdmin(): boolean {
+        return this.authService.getRole() == 'superadmin';
+    }
+
     ngOnInit() {
+        if (!this.isSuperAdmin) {
+            this.load();
+            return;
+        }
         this.branchService.getAll({ page: 0, size: 100 }).subscribe({
             next: (res: any) => {
                 this.companies = [

@@ -116,6 +116,11 @@ export class AppMenuComponent implements OnInit {
                             icon: 'pi pi-fw pi-calendar',
                             routerLink: ['attendance'],
                         },
+                        {
+                            label: 'Login History',
+                            icon: 'pi pi-fw pi-map-marker',
+                            routerLink: ['access-logs'],
+                        },
                     ],
                 },
                 {
