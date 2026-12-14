@@ -14,4 +14,10 @@ export class AttendanceService {
     getAll(params?: HttpParams) {
         return this.httpService.get(this.baseUrl, params);
     }
+
+    // Everyone's attendance from a start to an end date, for the Excel report.
+    // params: from, to ("2025-03-01") and, for superadmin, branch.
+    report(params: HttpParams) {
+        return this.httpService.get(`${this.baseUrl}/report`, params);
+    }
 }

@@ -39,10 +39,13 @@ export class PatientListComponent {
 
         let queryParams = this.commonService.getHttpParamsByJson(params);
 
-        this.patientService.getAll(queryParams).subscribe((data: any) => {
+        this.patientService.getAll(queryParams).subscribe({
+            next: (data: any) => {
             this.patients = data.data;
             this.totalRecords = data.total;
             this.loading = false;
+        },
+            error: () => (this.loading = false),
         });
     }
 
@@ -97,5 +100,9 @@ export class PatientListComponent {
         this.patientService.importExcel(formData).subscribe((res)=>{
             console.log(res)
         })
+    }
+
+    refresh(table: any) {
+        this.loadPatients(table.createLazyLoadMetadata());
     }
 }

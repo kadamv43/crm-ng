@@ -99,10 +99,13 @@ export class BlogListComponent {
         params['size'] = size;
 
         let queryParams = this.commonService.getHttpParamsByJson(params);
-        this.blogService.getAll(queryParams).subscribe((data: any) => {
+        this.blogService.getAll(queryParams).subscribe({
+            next: (data: any) => {
             this.appointments = data.data;
             this.totalRecords = data.total;
             this.loading = false;
+        },
+            error: () => (this.loading = false),
         });
     }
 
@@ -225,5 +228,9 @@ export class BlogListComponent {
             data,
             fileName + '_export_' + new Date().getTime() + EXCEL_EXTENSION
         );
+    }
+
+    refresh(table: any) {
+        this.loadBLogs(table.createLazyLoadMetadata());
     }
 }

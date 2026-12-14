@@ -7,7 +7,19 @@
     <base href="/">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="icon" type="image/x-icon" href="favicon.ico">
-    <link id="theme-css" rel="stylesheet" type="text/css" href="assets/layout/styles/theme/vk-light/theme.css">
+    <!-- the saved light or dark look, chosen before the page is drawn (see ThemeService) -->
+    <script>
+        (function () {
+            var folder = 'vk-light';
+            try {
+                if (localStorage.getItem('themeMode') === 'dark') {
+                    folder = 'lara-dark-teal';
+                    document.documentElement.className += ' theme-dark';
+                }
+            } catch (e) { }
+            document.write('<link id="theme-css" rel="stylesheet" type="text/css" href="assets/layout/styles/theme/' + folder + '/theme.css">');
+        })();
+    </script>
 </head>
 
 <body>

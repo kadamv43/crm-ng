@@ -1,4 +1,4 @@
-import { NgModule } from '@angular/core';
+import { APP_INITIALIZER, NgModule } from '@angular/core';
 import { LocationStrategy, PathLocationStrategy } from '@angular/common';
 import { AppComponent } from './app.component';
 import { AppRoutingModule } from './app-routing.module';
@@ -7,6 +7,7 @@ import { NotfoundComponent } from './demo/components/notfound/notfound.component
 import { HTTP_INTERCEPTORS } from '@angular/common/http';
 import { ToastModule } from 'primeng/toast';
 import { AuthInterceptorService } from './services/interceptor/auth-interceptor.service';
+import { ThemeSyncService } from './services/theme/theme-sync.service';
 
 @NgModule({
     declarations: [AppComponent, NotfoundComponent],
@@ -16,6 +17,13 @@ import { AuthInterceptorService } from './services/interceptor/auth-interceptor.
         {
             provide: HTTP_INTERCEPTORS,
             useClass: AuthInterceptorService,
+            multi: true,
+        },
+        // starts saving each person's light / dark choice as soon as the app opens
+        {
+            provide: APP_INITIALIZER,
+            useFactory: (_: ThemeSyncService) => () => undefined,
+            deps: [ThemeSyncService],
             multi: true,
         },
     ],

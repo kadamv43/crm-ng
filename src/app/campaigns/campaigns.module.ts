@@ -6,6 +6,7 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { DialogModule } from 'primeng/dialog';
 import { DropdownModule } from 'primeng/dropdown';
 import { InputNumberModule } from 'primeng/inputnumber';
+import { InputSwitchModule } from 'primeng/inputswitch';
 import { InputTextModule } from 'primeng/inputtext';
 import { MultiSelectModule } from 'primeng/multiselect';
 import { TableModule } from 'primeng/table';
@@ -26,6 +27,7 @@ import { CampaignListComponent } from './campaign-list/campaign-list.component';
         DialogModule,
         DropdownModule,
         InputNumberModule,
+        InputSwitchModule,
         InputTextModule,
         MultiSelectModule,
         TableModule,

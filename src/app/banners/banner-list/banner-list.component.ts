@@ -101,10 +101,13 @@ export class BannerListComponent {
         params['size'] = size;
 
         let queryParams = this.commonService.getHttpParamsByJson(params);
-        this.bannerService.getAll(queryParams).subscribe((data: any) => {
+        this.bannerService.getAll(queryParams).subscribe({
+            next: (data: any) => {
             this.appointments = data.data;
             this.totalRecords = data.total;
             this.loading = false;
+        },
+            error: () => (this.loading = false),
         });
     }
 
@@ -227,5 +230,9 @@ export class BannerListComponent {
             data,
             fileName + '_export_' + new Date().getTime() + EXCEL_EXTENSION
         );
+    }
+
+    refresh(table: any) {
+        this.loadBLogs(table.createLazyLoadMetadata());
     }
 }

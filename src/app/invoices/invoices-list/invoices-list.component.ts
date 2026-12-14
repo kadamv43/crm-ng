@@ -33,10 +33,13 @@ export class InvoicesListComponent {
             size: size.toString(),
         });
 
-        this.invoiceService.getAll(params).subscribe((data: any) => {
+        this.invoiceService.getAll(params).subscribe({
+            next: (data: any) => {
             this.invoices = data.data;
             this.totalRecords = data.total;
             this.loading = false;
+        },
+            error: () => (this.loading = false),
         });
     }
 
@@ -84,5 +87,9 @@ export class InvoicesListComponent {
             data,
             fileName + '_export_' + new Date().getTime() + EXCEL_EXTENSION
         );
+    }
+
+    refresh(table: any) {
+        this.loadPatients(table.createLazyLoadMetadata());
     }
 }

@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
-import { of, throwError } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 
 import { AttendanceListComponent } from './attendance-list.component';
 import { AttendanceModule } from '../attendance.module';
@@ -43,7 +43,7 @@ describe('AttendanceListComponent', () => {
     };
 
     async function setup(role: string, reply: any = { date: '2025-03-10', data: ROWS, total: 2 }) {
-        attendance = jasmine.createSpyObj('AttendanceService', ['getAll']);
+        attendance = jasmine.createSpyObj('AttendanceService', ['getAll', 'report']);
         attendance.getAll.and.returnValue(delayed(reply) as any);
         branches = jasmine.createSpyObj('BranchesService', ['getAll']);
         branches.getAll.and.returnValue(
@@ -103,6 +103,96 @@ describe('AttendanceListComponent', () => {
             component.selectedDate = new Date(2025, 0, 5);
             component.onDateChange();
             expect(sent().date).toBe('2025-01-05');
+        });
+    });
+
+    describe('monthly report', () => {
+        const reportParams = () => {
+            const p = attendance.report.calls.mostRecent().args[0];
+            const out: any = {};
+            p.keys().forEach((k) => (out[k] = p.get(k)));
+            return out;
+        };
+
+        it('starts on the 1st of this month until today', async () => {
+            await setup('admin');
+            const now = new Date();
+            expect(component.toYmd(component.reportFrom)).toBe(component.toYmd(new Date(now.getFullYear(), now.getMonth(), 1)));
+            expect(component.toYmd(component.reportTo)).toBe(component.toYmd(now));
+        });
+
+        it('has the two dates and the download button', async () => {
+            await setup('admin');
+            expect(fixture.nativeElement.querySelector('#reportFrom')).toBeTruthy();
+            expect(fixture.nativeElement.querySelector('#reportTo')).toBeTruthy();
+            expect(fixture.nativeElement.querySelector('#downloadReport').textContent).toContain('Download monthly report');
+        });
+
+        it('admin: asks for the chosen dates, no company', async () => {
+            await setup('admin');
+            attendance.report.and.returnValue(throwError(() => ({ error: { message: 'x' } })) as any);
+            component.reportFrom = new Date(2025, 2, 1);
+            component.reportTo = new Date(2025, 2, 31);
+            component.downloadReport();
+            expect(reportParams()).toEqual({ from: '2025-03-01', to: '2025-03-31' });
+        });
+
+        it('superadmin: also names the company', async () => {
+            await setup('superadmin');
+            attendance.report.and.returnValue(throwError(() => ({ error: { message: 'x' } })) as any);
+            component.reportFrom = new Date(2025, 2, 1);
+            component.reportTo = new Date(2025, 2, 31);
+            component.selectedCompany = 'CB';
+            component.downloadReport();
+            expect(reportParams()).toEqual({ from: '2025-03-01', to: '2025-03-31', branch: 'CB' });
+        });
+
+        it('shows the server message and lets the button work again when it fails', async () => {
+            await setup('admin');
+            attendance.report.and.returnValue(throwError(() => ({ error: { message: 'Choose at most 366 days at a time' } })) as any);
+            component.downloadReport();
+            fixture.detectChanges();
+            expect(component.downloading).toBeFalse();
+            expect(fixture.nativeElement.querySelector('#reportError').textContent).toContain('at most 366');
+        });
+
+        it('does not ask the server when a date is missing, reversed or the range is over a year', async () => {
+            await setup('admin');
+            component.reportFrom = null;
+            component.downloadReport();
+            expect(component.reportError).toBe('Choose the start and end date.');
+            component.reportFrom = new Date(2025, 2, 31);
+            component.reportTo = new Date(2025, 2, 1);
+            component.downloadReport();
+            expect(component.reportError).toBe('The start date is after the end date.');
+            component.reportFrom = new Date(2024, 0, 1);
+            component.reportTo = new Date(2025, 2, 1);
+            component.downloadReport();
+            expect(component.reportError).toContain('at most 366');
+            expect(attendance.report).not.toHaveBeenCalled();
+        });
+
+        it('one whole leap year is allowed', async () => {
+            await setup('admin');
+            component.reportFrom = new Date(2024, 0, 1);
+            component.reportTo = new Date(2024, 11, 31);
+            expect(component.reportProblem).toBe('');
+        });
+
+        it('superadmin must choose a company first', async () => {
+            await setup('superadmin');
+            component.selectedCompany = '';
+            component.downloadReport();
+            expect(component.reportError).toBe('Choose a company first.');
+            expect(attendance.report).not.toHaveBeenCalled();
+        });
+
+        it('a second click while one is running does nothing', async () => {
+            await setup('admin');
+            attendance.report.and.returnValue(new Subject() as any); // never answers
+            component.downloadReport();
+            component.downloadReport();
+            expect(attendance.report).toHaveBeenCalledTimes(1);
         });
     });
 
