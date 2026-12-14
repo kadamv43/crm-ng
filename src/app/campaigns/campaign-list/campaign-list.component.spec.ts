@@ -277,6 +277,61 @@ describe('CampaignListComponent', () => {
         });
     });
 
+    describe('Running tag turns red when the round is done', () => {
+        const tags = () => Array.from<HTMLElement>(fixture.nativeElement.querySelectorAll('.campaign-status'));
+        const classes = (el: HTMLElement) => el.querySelector('.p-tag')!.className;
+
+        it('severity: green while being called, red when every lead is called, grey when closed', async () => {
+            await setup();
+            expect(component.statusSeverity({ status: 'ACTIVE', round_done: false })).toBe('success');
+            expect(component.statusSeverity({ status: 'ACTIVE' })).toBe('success');
+            expect(component.statusSeverity({ status: 'ACTIVE', round_done: true })).toBe('danger');
+            expect(component.statusSeverity({ status: 'COMPLETED', round_done: true })).toBe('secondary');
+            expect(component.statusSeverity(null)).toBe('secondary');
+        });
+
+        it('the word stays "Running" when red, only the colour changes', async () => {
+            await setup();
+            api.list.and.callFake((() => respond([{ ...rows[0], round_done: true }, { ...rows[0], _id: 'c3', name: 'Other', round_done: false }, rows[1]])) as any);
+            component.load();
+            await pause();
+            fixture.detectChanges();
+            const [done, working, closed] = tags();
+            expect(done.textContent).toContain('Running');
+            expect(classes(done)).toContain('p-tag-danger');
+            expect(working.textContent).toContain('Running');
+            expect(classes(working)).toContain('p-tag-success');
+            expect(closed.textContent).toContain('Closed');
+            expect(classes(closed)).not.toContain('p-tag-danger');
+            expect(classes(closed)).not.toContain('p-tag-success');
+        });
+
+        it('goes green again after the next round (the list is loaded again)', async () => {
+            await setup();
+            api.list.and.callFake((() => respond([{ ...rows[0], round_done: true }])) as any);
+            component.load();
+            await pause();
+            fixture.detectChanges();
+            expect(classes(tags()[0])).toContain('p-tag-danger');
+            api.list.and.callFake((() => respond([{ ...rows[0], round: 3, round_done: false }])) as any);
+            component.load();
+            await pause();
+            fixture.detectChanges();
+            expect(classes(tags()[0])).toContain('p-tag-success');
+        });
+
+        it('the opened campaign shows the same colour', async () => {
+            await setup();
+            api.detail.and.callFake((() => respond(detail({ round_done: true }))) as any);
+            component.open(rows[0]);
+            await pause();
+            fixture.detectChanges();
+            const tag = document.body.querySelector('#detailStatus .p-tag')!;
+            expect(tag.className).toContain('p-tag-danger');
+            expect(tag.textContent).toContain('Running');
+        });
+    });
+
     describe('the status choice is not part of creating a campaign', () => {
         beforeEach(() => setup());
 

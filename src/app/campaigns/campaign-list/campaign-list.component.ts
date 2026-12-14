@@ -104,6 +104,23 @@ export class CampaignListComponent implements OnInit {
         };
     }
 
+    /**
+     * Colour of the Running / Closed tag: red while every lead of the round has
+     * been called (waiting for the next round), green while the round is still
+     * being worked, grey when closed.
+     */
+    statusSeverity(campaign: { status?: string; round_done?: boolean }): 'success' | 'danger' | 'secondary' {
+        if (campaign?.status !== 'ACTIVE') return 'secondary';
+        return campaign.round_done ? 'danger' : 'success';
+    }
+
+    statusHint(campaign: { status?: string; round_done?: boolean }): string {
+        if (campaign?.status !== 'ACTIVE') return 'Closed';
+        return campaign.round_done
+            ? 'Every lead of this round has been called. Start the next round.'
+            : 'This round is still being called';
+    }
+
     /** "Hot" or "Normal", as shown in the list and the opened campaign */
     typeLabel(type: string | undefined): string {
         return type === 'HOT' ? 'Hot' : 'Normal';
