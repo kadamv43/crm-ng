@@ -70,6 +70,7 @@ export class CampaignListComponent implements OnInit {
     roundStarting = false;
     roundStatuses: string[] = [];
     roundStaff: string[] = [];
+    roundOnlyLoggedIn = false;
     roundStaffList: CampaignStaff[] = [];
     exportingCampaignId: string | null = null;
 
@@ -439,6 +440,7 @@ export class CampaignListComponent implements OnInit {
         this.roundStatuses = [...(this.detail.move_statuses?.length ? this.detail.move_statuses : DEFAULT_MOVE_STATUSES)];
         this.roundStaff = [];
         this.roundStaffList = [];
+        this.roundOnlyLoggedIn = false;
         this.showRound = true;
         this.campaignsService.staff(this.branch()).subscribe({
             next: (res: any) => {
@@ -453,16 +455,31 @@ export class CampaignListComponent implements OnInit {
 
     // The same array on every screen check (see staffOptions).
     private roundOptionsFor: CampaignStaff[] | null = null;
+    private roundOptionsOnlyIn = false;
     private roundOptionsCache: { value: string; label: string }[] = [];
     get roundStaffOptions() {
-        if (this.roundOptionsFor !== this.roundStaffList) {
+        const only = this.roundOnlyLoggedIn;
+        if (this.roundOptionsFor !== this.roundStaffList || this.roundOptionsOnlyIn !== only) {
             this.roundOptionsFor = this.roundStaffList;
-            this.roundOptionsCache = this.roundStaffList.map((s) => ({
+            this.roundOptionsOnlyIn = only;
+            this.roundOptionsCache = this.roundStaffList.filter((s) => !only || s.present).map((s) => ({
                 value: s._id,
                 label: `${s.username}${s.name ? ' (' + s.name + ')' : ''}`,
             }));
         }
         return this.roundOptionsCache;
+    }
+
+    /** the "only logged in" switch of the next-round window was moved */
+    onRoundOnlyLoggedInChange() {
+        if (!this.roundOnlyLoggedIn) return;
+        const here = new Set(this.roundStaffList.filter((s) => s.present).map((s) => s._id));
+        this.roundStaff = this.roundStaff.filter((id) => here.has(id));
+    }
+
+    /** how many employees of the company logged in today (next-round window) */
+    get roundLoggedInCount(): number {
+        return this.roundStaffList.filter((s) => s.present).length;
     }
 
     get roundProblem(): string {
@@ -481,7 +498,16 @@ export class CampaignListComponent implements OnInit {
         this.roundStarting = true;
         const id = this.detail._id;
         this.campaignsService
-            .nextRound(id, { staff: this.roundStaff, move_statuses: this.roundStatuses }, this.branch())
+            .nextRound(
+                id,
+                {
+                    staff: this.roundStaff,
+                    move_statuses: this.roundStatuses,
+                    // only sent when switched on, so the request is unchanged otherwise
+                    ...(this.roundOnlyLoggedIn ? { only_logged_in: true } : {}),
+                },
+                this.branch()
+            )
             .subscribe({
                 next: (res: any) => {
                     this.roundStarting = false;

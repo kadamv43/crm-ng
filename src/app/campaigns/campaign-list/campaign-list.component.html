@@ -252,6 +252,13 @@
             <p-multiSelect inputId="rstaff" [options]="roundStaffOptions" [(ngModel)]="roundStaff" [filter]="true"
                 optionLabel="label" optionValue="value" appendTo="body" display="chip"
                 placeholder="Choose staff" styleClass="w-full"></p-multiSelect>
+            <label class="flex align-items-center gap-2 mt-1" for="ronlyin">
+                <p-inputSwitch inputId="ronlyin" [(ngModel)]="roundOnlyLoggedIn" (onChange)="onRoundOnlyLoggedInChange()"></p-inputSwitch>
+                <span>Only logged in employees (today)</span>
+            </label>
+            <small *ngIf="roundOnlyLoggedIn" class="text-color-secondary">
+                Leads go only to staff who logged in today ({{ roundLoggedInCount }} of {{ roundStaffList.length }}).
+            </small>
             <small *ngIf="roundStaffList.length === 0" class="text-color-secondary">There are no employees in this company yet.</small>
             <small class="text-color-secondary">
                 {{ roundStaff.length }} chosen. A lead never goes to someone who already had it.

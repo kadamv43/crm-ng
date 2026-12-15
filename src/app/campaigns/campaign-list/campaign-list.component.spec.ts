@@ -381,6 +381,46 @@ describe('CampaignListComponent', () => {
             expect(text()).toContain('Staff for this round');
         });
 
+        it('has the "only logged in" switch, off at first with everyone offered', async () => {
+            await open();
+            expect(component.roundOnlyLoggedIn).toBeFalse();
+            expect(document.querySelector('p-inputswitch[inputid="ronlyin"]')).toBeTruthy();
+            expect(text()).toContain('Only logged in employees (today)');
+            expect(component.roundStaffOptions.map((o: any) => o.value)).toEqual(['s1', 's2', 's3']);
+        });
+
+        it('switch on: only staff who logged in today are offered and chosen', async () => {
+            await open();
+            component.roundOnlyLoggedIn = true;
+            component.onRoundOnlyLoggedInChange();
+            expect(component.roundStaffOptions.map((o: any) => o.value)).toEqual(['s1', 's2']);
+            expect(component.roundStaff).toEqual(['s1', 's2']);
+            expect(component.roundLoggedInCount).toBe(2);
+        });
+
+        it('switch on: the request says so; off: it does not', async () => {
+            await open();
+            component.roundOnlyLoggedIn = true;
+            component.onRoundOnlyLoggedInChange();
+            component.startRound();
+            await settle();
+            expect(api.nextRound.calls.mostRecent().args[1]).toEqual(jasmine.objectContaining({ staff: ['s1', 's2'], only_logged_in: true }));
+
+            await open();
+            expect(component.roundOnlyLoggedIn).toBeFalse(); // reset every time the window opens
+            component.startRound();
+            await settle();
+            expect(api.nextRound.calls.mostRecent().args[1]).not.toEqual(jasmine.objectContaining({ only_logged_in: jasmine.anything() }));
+        });
+
+        it('switch on and nobody logged in: asks for at least one staff', async () => {
+            api.staff.and.callFake((() => respond(staff.map((s) => ({ ...s, present: false })))) as any);
+            await open();
+            component.roundOnlyLoggedIn = true;
+            component.onRoundOnlyLoggedInChange();
+            expect(component.roundProblem).toBe('Choose at least one staff member for this round.');
+        });
+
         it('nothing is sent just by opening it', async () => {
             await open();
             expect(api.nextRound).not.toHaveBeenCalled();

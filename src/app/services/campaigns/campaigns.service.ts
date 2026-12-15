@@ -79,7 +79,7 @@ export class CampaignsService {
     }
 
     // the staff and the statuses are chosen again for every round
-    nextRound(id: string, body: { staff: string[]; move_statuses: string[] }, branch?: string) {
+    nextRound(id: string, body: { staff: string[]; move_statuses: string[]; only_logged_in?: boolean }, branch?: string) {
         return this.httpService.post(this.url(`${encodeURIComponent(id)}/next-round`, branch), body);
     }
 
